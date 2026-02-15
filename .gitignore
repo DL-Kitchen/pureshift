@@ -1,0 +1,55 @@
+# Plan (internal)
+PLAN.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.whl
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Database (local dev)
+*.db
+*.sqlite
+*.sqlite3
+
+# Node / Frontend
+node_modules/
+.astro/
+.output/
+.vercel/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Linting
+.ruff_cache/
+
+# Logs
+*.log

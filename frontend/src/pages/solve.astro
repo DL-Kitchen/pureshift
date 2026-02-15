@@ -1,0 +1,15 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SolveFlow from '../components/SolveFlow.svelte';
+---
+
+<Layout title="Solve - PureShift">
+  <h1 class="text-2xl font-bold text-text">Generate a Decontamination Solution</h1>
+  <p class="mt-2 text-text-muted">
+    Describe an environmental contamination problem and PureShift will generate
+    a verified business solution proposal.
+  </p>
+  <div class="mt-8">
+    <SolveFlow client:load />
+  </div>
+</Layout>

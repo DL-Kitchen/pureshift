@@ -1,0 +1,49 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+}
+
+const { title = 'PureShift' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="AI-powered platform for generating verified decontamination solutions" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#0d9488" />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-surface text-text">
+    <nav class="border-b border-gray-200 bg-white">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+        <a href="/" class="text-xl font-bold text-primary">PureShift</a>
+        <div class="flex gap-4 text-sm">
+          <a href="/solve" class="text-text-muted hover:text-primary">Solve</a>
+          <a href="https://github.com" target="_blank" rel="noopener" class="text-text-muted hover:text-primary">GitHub</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="mx-auto max-w-5xl px-4 py-8">
+      <slot />
+    </main>
+
+    <footer class="border-t border-gray-200 mt-16">
+      <div class="mx-auto max-w-5xl px-4 py-6 text-center text-sm text-text-muted">
+        PureShift &mdash; Open-source AI for environmental decontamination solutions.
+        <br />Apache 2.0 License.
+      </div>
+    </footer>
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js');
+      }
+    </script>
+  </body>
+</html>
