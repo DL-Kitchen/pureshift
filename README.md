@@ -7,7 +7,9 @@ AI-powered platform that generates verified decontamination solutions and turns 
 1. You describe a contamination problem (microplastics in water, PFAS, industrial pollutants, etc.)
 2. AI researches scientific literature and generates a solution proposal with business model
 3. You accept or reject with feedback — if rejected, AI iterates with an improved proposal
-4. Run scientific verification: literature evidence, economic models, and experimental protocols
+4. Run scientific verification: literature evidence, economic models, environmental impact, and experimental protocols
+5. Browse verified solutions, rate and review them, download protocols as PDF
+6. Available in English and Spanish
 
 ## Quick start
 
@@ -66,7 +68,7 @@ The frontend proxies `/api/*` requests to the backend at `:8000`.
 ```bash
 cd backend
 source .venv/bin/activate
-pytest                    # 48 tests
+pytest                    # 80 tests
 ruff check src/ tests/    # lint
 ```
 
@@ -129,13 +131,71 @@ POST /api/solutions/{solution_id}/verify
 }
 ```
 
+Optionally include environmental impact parameters:
+
+```json
+{
+  "environmental_impact": {
+    "contaminant_type": "microplastics",
+    "daily_volume_liters": 50000,
+    "contaminant_concentration_mg_l": 0.5,
+    "removal_efficiency": 0.92
+  }
+}
+```
+
 All fields except `include_protocol` are optional. Returns:
 - **Literature score** (0-100): based on papers found, citations, recency
 - **Economic analysis**: NPV, ROI, payback period
 - **Market sizing**: TAM / SAM / SOM projections
 - **Technical viability**: efficiency rating, equipment needs, energy costs
-- **Experimental protocol**: AI-generated step-by-step validation protocol
+- **Environmental impact**: contaminant removed, water treated, CO2 saved, people served
+- **Experimental protocol**: AI-generated step-by-step validation protocol (downloadable as PDF)
 - **Integrated confidence score** (0-100): weighted combination of all levels
+
+### Browse solutions
+
+```
+GET /api/explorer/solutions?search=microplastics&status=accepted&min_score=60&sort_by=confidence_score&limit=10&offset=0
+```
+
+### Solution detail with ratings
+
+```
+GET /api/explorer/solutions/{id}
+```
+
+### Rate a solution
+
+```
+POST /api/explorer/solutions/{id}/rate
+```
+
+```json
+{
+  "score": 5,
+  "review": "Excellent solution with strong scientific backing."
+}
+```
+
+### Aggregate statistics
+
+```
+GET /api/explorer/stats
+```
+
+### Session history (dashboard)
+
+```
+GET /api/dashboard/sessions?limit=20&offset=0
+GET /api/dashboard/sessions/{session_id}/solutions
+```
+
+### Disclaimer
+
+```
+GET /disclaimer
+```
 
 ### Health check
 
@@ -143,24 +203,36 @@ All fields except `include_protocol` are optional. Returns:
 GET /health
 ```
 
+## Pages
+
+| Path | Description |
+|------|-------------|
+| `/` | Landing page with value proposition and CTAs |
+| `/solve` | Generate and iterate decontamination solutions |
+| `/explore` | Browse, search, and filter verified solutions |
+| `/dashboard` | Session history with statistics |
+| `/solution?id=...` | Solution detail with ratings and verification data |
+| `/terms` | Terms of use, disclaimer, data policy |
+| `/es/...` | Spanish versions of all pages |
+
 ## Architecture
 
 ```
 frontend/  (Astro + Svelte + Tailwind)
-  → Static pages, PWA, proxies to backend
+  → 12 pages (EN + ES), i18n, PWA, sitemap, proxies to backend
 
 backend/   (Python + FastAPI)
-  ├── api/routes/        → REST endpoints
+  ├── api/routes/        → REST endpoints (solutions, verification, explorer, dashboard)
   ├── core/
   │   ├── ai_engine.py   → Provider abstraction (Gemini / Claude / Ollama)
   │   ├── solution_generator.py  → Problem → solution pipeline
   │   └── prompts/       → Specialized system prompts
   ├── science/
   │   ├── literature.py  → OpenAlex paper search + scoring
-  │   ├── models.py      → NPV, ROI, TAM/SAM/SOM, technical viability
+  │   ├── models.py      → NPV, ROI, TAM/SAM/SOM, technical viability, environmental impact
   │   ├── protocols.py   → Experimental protocol generation
   │   └── scoring.py     → Integrated confidence score
-  └── db/                → SQLite (dev) / Firestore (prod)
+  └── db/                → SQLite with ratings, tags, verification persistence
 ```
 
 ## AI providers

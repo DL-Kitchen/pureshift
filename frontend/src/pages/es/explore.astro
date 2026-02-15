@@ -1,0 +1,14 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Explorer from '../../components/Explorer.svelte';
+import { t } from '../../i18n';
+const lang = 'es';
+---
+
+<Layout title="Explorar Soluciones - PureShift" lang={lang}>
+  <h1 class="text-2xl font-bold text-text">{t(lang, 'explore.title')}</h1>
+  <p class="mt-2 text-text-muted">{t(lang, 'explore.desc')}</p>
+  <div class="mt-8">
+    <Explorer client:load {lang} />
+  </div>
+</Layout>

@@ -1,0 +1,9 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SolutionDetail from '../../components/SolutionDetail.svelte';
+const lang = 'es';
+---
+
+<Layout title="Detalle de Solución - PureShift" lang={lang}>
+  <SolutionDetail client:load {lang} />
+</Layout>

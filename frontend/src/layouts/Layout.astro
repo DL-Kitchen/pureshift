@@ -1,31 +1,52 @@
 ---
 import '../styles/global.css';
+import NotificationContainer from '../components/NotificationContainer.svelte';
+import { t, localePath, type Locale } from '../i18n';
 
 interface Props {
   title?: string;
+  description?: string;
+  lang?: Locale;
 }
 
-const { title = 'PureShift' } = Astro.props;
+const { title = 'PureShift', description = 'AI-powered platform for generating verified decontamination solutions', lang = 'en' } = Astro.props;
+const otherLang: Locale = lang === 'en' ? 'es' : 'en';
+
+function switchLangPath(): string {
+  const path = Astro.url.pathname;
+  if (lang === 'en') {
+    return `/es${path}`;
+  }
+  return path.replace(/^\/es/, '') || '/';
+}
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="AI-powered platform for generating verified decontamination solutions" />
+    <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#0d9488" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
     <title>{title}</title>
   </head>
   <body class="min-h-screen bg-surface text-text">
     <nav class="border-b border-gray-200 bg-white">
       <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <a href="/" class="text-xl font-bold text-primary">PureShift</a>
-        <div class="flex gap-4 text-sm">
-          <a href="/solve" class="text-text-muted hover:text-primary">Solve</a>
-          <a href="https://github.com" target="_blank" rel="noopener" class="text-text-muted hover:text-primary">GitHub</a>
+        <a href={localePath(lang, '/')} class="text-xl font-bold text-primary">PureShift</a>
+        <div class="flex items-center gap-4 text-sm">
+          <a href={localePath(lang, '/solve')} class="text-text-muted hover:text-primary">{t(lang, 'nav.solve')}</a>
+          <a href={localePath(lang, '/dashboard')} class="text-text-muted hover:text-primary">{t(lang, 'nav.dashboard')}</a>
+          <a href={localePath(lang, '/explore')} class="text-text-muted hover:text-primary">{t(lang, 'nav.explore')}</a>
+          <span class="text-gray-300">|</span>
+          <a href={switchLangPath()} class="text-xs font-semibold text-text-muted hover:text-primary uppercase">{otherLang}</a>
+          <a href="https://github.com/DL-Kitchen/pureshift" target="_blank" rel="noopener" class="text-text-muted hover:text-primary">GitHub</a>
         </div>
       </div>
     </nav>
@@ -36,10 +57,14 @@ const { title = 'PureShift' } = Astro.props;
 
     <footer class="border-t border-gray-200 mt-16">
       <div class="mx-auto max-w-5xl px-4 py-6 text-center text-sm text-text-muted">
-        PureShift &mdash; Open-source AI for environmental decontamination solutions.
-        <br />Apache 2.0 License.
+        <p>PureShift &mdash; {t(lang, 'footer.tagline')}</p>
+        <p class="mt-1">{t(lang, 'footer.license')} &middot; <a href={localePath(lang, '/terms')} class="underline hover:text-primary">{t(lang, 'nav.terms')}</a></p>
+        <p class="mt-3 text-xs max-w-2xl mx-auto">{t(lang, 'footer.disclaimer')}</p>
       </div>
     </footer>
+
+    <NotificationContainer client:load />
+
     <script>
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js');

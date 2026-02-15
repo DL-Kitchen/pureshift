@@ -5,6 +5,7 @@ from src.db import local
 from src.science import literature, protocols
 from src.science.models import (
     CostBenefitInput,
+    EnvironmentalImpactInput,
     MarketSizingInput,
     TechnicalViabilityInput,
 )
@@ -19,6 +20,7 @@ class VerifyRequest(BaseModel):
     cost_benefit: CostBenefitInput | None = None
     market_sizing: MarketSizingInput | None = None
     technical_viability: TechnicalViabilityInput | None = None
+    environmental_impact: EnvironmentalImpactInput | None = None
     include_protocol: bool = Field(
         default=True, description="Generate AI experimental protocol (uses AI quota)"
     )
@@ -31,6 +33,7 @@ async def verify_solution(solution_id: str, req: VerifyRequest | None = None):
     Level 1 (literature search) always runs.
     Level 2 (economic models) runs if parameters are provided in the request body.
     Level 3 (experimental protocol) runs if include_protocol is true (default).
+    Environmental impact is supplementary (doesn't affect confidence score).
     """
     solution = local.get_solution(solution_id)
     if not solution:
@@ -56,16 +59,12 @@ async def verify_solution(solution_id: str, req: VerifyRequest | None = None):
         market_params=req.market_sizing,
         technical_params=req.technical_viability,
         protocol_report=protocol_report,
+        environmental_params=req.environmental_impact,
     )
 
-    # Update solution confidence score in DB
-    if solution.confidence_score != result.confidence_score:
-        conn = local._get_conn()
-        conn.execute(
-            "UPDATE solutions SET confidence_score = ? WHERE id = ?",
-            (result.confidence_score, solution_id),
-        )
-        conn.commit()
-        conn.close()
+    # Persist verification results
+    local.update_solution_verification(
+        solution_id, result.confidence_score, result.model_dump_json()
+    )
 
     return result

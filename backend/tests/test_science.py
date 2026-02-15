@@ -12,9 +12,11 @@ from src.main import app
 from src.science.literature import compute_literature_score
 from src.science.models import (
     CostBenefitInput,
+    EnvironmentalImpactInput,
     MarketSizingInput,
     TechnicalViabilityInput,
     compute_cost_benefit,
+    compute_environmental_impact,
     compute_market_sizing,
     compute_technical_viability,
 )
@@ -210,6 +212,62 @@ class TestTechnicalViability:
         assert result.units_needed > 1
 
 
+class TestEnvironmentalImpact:
+    def test_basic_impact(self):
+        params = EnvironmentalImpactInput(
+            contaminant_type="microplastics",
+            daily_volume_liters=10_000,
+            contaminant_concentration_mg_l=0.5,
+            removal_efficiency=0.90,
+        )
+        result = compute_environmental_impact(params)
+        assert result.contaminant_type == "microplastics"
+        assert result.contaminant_removed_kg_day > 0
+        assert result.contaminant_removed_kg_year > result.contaminant_removed_kg_day
+        assert result.water_treated_liters_day == 10_000
+        assert result.water_treated_m3_year > 0
+        assert result.people_served_estimate == 66  # 10000 / 150
+
+    def test_co2_savings(self):
+        params = EnvironmentalImpactInput(
+            contaminant_type="PFAS",
+            daily_volume_liters=50_000,
+            contaminant_concentration_mg_l=0.01,
+            removal_efficiency=0.95,
+            energy_per_liter=0.001,
+            baseline_energy_per_liter=0.010,
+        )
+        result = compute_environmental_impact(params)
+        assert result.co2_saved_kg_year > 0
+        assert result.co2_saved_tons_year > 0
+        assert result.energy_saved_vs_baseline_kwh_year > 0
+
+    def test_zero_savings_when_same_energy(self):
+        params = EnvironmentalImpactInput(
+            contaminant_type="lead",
+            daily_volume_liters=1000,
+            contaminant_concentration_mg_l=0.1,
+            removal_efficiency=0.80,
+            energy_per_liter=0.005,
+            baseline_energy_per_liter=0.005,
+        )
+        result = compute_environmental_impact(params)
+        assert result.co2_saved_kg_year == 0
+        assert result.energy_saved_vs_baseline_kwh_year == 0
+
+    def test_summary_contains_key_info(self):
+        params = EnvironmentalImpactInput(
+            contaminant_type="nitrates",
+            daily_volume_liters=20_000,
+            contaminant_concentration_mg_l=50,
+            removal_efficiency=0.85,
+        )
+        result = compute_environmental_impact(params)
+        assert "nitrates" in result.summary
+        assert "kg/year" in result.summary
+        assert "people" in result.summary
+
+
 # --- Protocol parsing tests ---
 
 
@@ -288,6 +346,21 @@ class TestIntegratedScoring:
         result = compute_integrated_score(papers=[])
         assert result.literature_score == 0
         assert result.confidence_label in ("LOW", "MEDIUM")
+
+    def test_with_environmental_impact(self, sample_papers):
+        env_params = EnvironmentalImpactInput(
+            contaminant_type="microplastics",
+            daily_volume_liters=10_000,
+            contaminant_concentration_mg_l=0.5,
+            removal_efficiency=0.90,
+        )
+        result = compute_integrated_score(
+            papers=sample_papers,
+            environmental_params=env_params,
+        )
+        assert result.environmental_impact is not None
+        assert result.environmental_impact.contaminant_type == "microplastics"
+        assert "Environmental" in result.summary
 
 
 # --- Verification endpoint test ---

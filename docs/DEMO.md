@@ -118,13 +118,71 @@ curl -s http://localhost:8000/api/solutions/SOLUTION_ID/verify \
   }' | python3 -m json.tool
 ```
 
+### Run verification with environmental impact
+
+```bash
+curl -s http://localhost:8000/api/solutions/SOLUTION_ID/verify \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "include_protocol": true,
+    "environmental_impact": {
+      "contaminant_type": "PFAS",
+      "daily_volume_liters": 50000,
+      "contaminant_concentration_mg_l": 0.5,
+      "removal_efficiency": 0.88
+    }
+  }' | python3 -m json.tool
+```
+
+### Browse solutions (Explorer/Marketplace)
+
+```bash
+# List all solutions
+curl -s 'http://localhost:8000/api/explorer/solutions' | python3 -m json.tool
+
+# Search with filters
+curl -s 'http://localhost:8000/api/explorer/solutions?search=microplastics&status=accepted&min_score=50' | python3 -m json.tool
+
+# Get solution detail with ratings
+curl -s 'http://localhost:8000/api/explorer/solutions/SOLUTION_ID' | python3 -m json.tool
+
+# Rate a solution
+curl -s http://localhost:8000/api/explorer/solutions/SOLUTION_ID/rate \
+  -H 'Content-Type: application/json' \
+  -d '{"score": 5, "review": "Excellent scientific basis and practical approach."}' \
+  | python3 -m json.tool
+
+# Get aggregate stats
+curl -s 'http://localhost:8000/api/explorer/stats' | python3 -m json.tool
+```
+
+### Dashboard (session history)
+
+```bash
+# List sessions
+curl -s 'http://localhost:8000/api/dashboard/sessions' | python3 -m json.tool
+
+# Get solutions for a session
+curl -s 'http://localhost:8000/api/dashboard/sessions/SESSION_ID/solutions' | python3 -m json.tool
+```
+
 ### Explore the API docs
 
 Open http://localhost:8000/docs for the interactive Swagger UI.
 
 ---
 
-## Demo C: Try different AI providers
+## Demo C: Web UI — New Pages
+
+1. **Dashboard** (http://localhost:4321/dashboard): View stats and session history
+2. **Explorer** (http://localhost:4321/explore): Browse, search, and filter verified solutions
+3. **Solution Detail** (click any solution in Explorer): Full detail with ratings, verification data
+4. **Spanish version**: Navigate to http://localhost:4321/es/ for the full Spanish experience
+5. **Terms & Disclaimer** (http://localhost:4321/terms): Legal information, data policy
+
+---
+
+## Demo D: Try different AI providers
 
 ### Switch to Claude Code
 

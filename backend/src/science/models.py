@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import numpy as np
 from pydantic import BaseModel, Field
 
@@ -28,6 +30,19 @@ class TechnicalViabilityInput(BaseModel):
     throughput_per_hour: float = Field(..., gt=0, description="Units processed per hour")
     target_daily_volume: float = Field(..., gt=0, description="Target daily units to process")
     equipment_cost: float = Field(default=0, ge=0, description="Equipment cost in USD")
+
+
+class EnvironmentalImpactInput(BaseModel):
+    contaminant_type: str = Field(..., description="Type of contaminant (e.g., microplastics, PFAS)")
+    daily_volume_liters: float = Field(..., gt=0, description="Liters of water treated per day")
+    contaminant_concentration_mg_l: float = Field(..., gt=0, description="Contaminant concentration mg/L")
+    removal_efficiency: float = Field(..., ge=0, le=1, description="Removal rate 0-1")
+    operational_days_per_year: int = Field(default=350, ge=1, le=366)
+    co2_per_kwh: float = Field(default=0.4, ge=0, description="kg CO2 per kWh (grid average)")
+    energy_per_liter: float = Field(default=0.001, ge=0, description="kWh per liter processed")
+    baseline_energy_per_liter: float = Field(
+        default=0.005, ge=0, description="kWh per liter for traditional method"
+    )
 
 
 # --- Output schemas ---
@@ -62,6 +77,21 @@ class TechnicalViabilityResult(BaseModel):
     monthly_energy_cost_est: float
     efficiency_rating: str
     scalability_rating: str
+    summary: str
+
+
+class EnvironmentalImpactResult(BaseModel):
+    contaminant_type: str
+    contaminant_removed_kg_day: float
+    contaminant_removed_kg_year: float
+    water_treated_liters_day: float
+    water_treated_liters_year: float
+    water_treated_m3_year: float
+    co2_saved_kg_year: float
+    co2_saved_tons_year: float
+    energy_kwh_day: float
+    energy_saved_vs_baseline_kwh_year: float
+    people_served_estimate: int
     summary: str
 
 
@@ -202,5 +232,50 @@ def compute_technical_viability(params: TechnicalViabilityInput) -> TechnicalVia
         monthly_energy_cost_est=round(monthly_energy, 2),
         efficiency_rating=eff_rating,
         scalability_rating=scale_rating,
+        summary=summary,
+    )
+
+
+def compute_environmental_impact(params: EnvironmentalImpactInput) -> EnvironmentalImpactResult:
+    """Calculate environmental impact metrics for a decontamination solution."""
+    # Contaminant removed
+    removed_mg_day = (
+        params.daily_volume_liters * params.contaminant_concentration_mg_l * params.removal_efficiency
+    )
+    removed_kg_day = removed_mg_day / 1_000_000
+    removed_kg_year = removed_kg_day * params.operational_days_per_year
+
+    # Water treated
+    water_year = params.daily_volume_liters * params.operational_days_per_year
+    water_m3_year = water_year / 1000
+
+    # Energy comparison vs baseline
+    energy_day = params.energy_per_liter * params.daily_volume_liters
+    baseline_energy_day = params.baseline_energy_per_liter * params.daily_volume_liters
+    energy_saved_year = max(0, (baseline_energy_day - energy_day) * params.operational_days_per_year)
+    co2_saved_year = energy_saved_year * params.co2_per_kwh
+    co2_saved_tons = co2_saved_year / 1000
+
+    # People served (WHO recommends ~150L/person/day for all needs)
+    people = int(params.daily_volume_liters / 150)
+
+    summary = (
+        f"Removes {removed_kg_year:,.1f} kg/year of {params.contaminant_type}. "
+        f"Treats {water_m3_year:,.0f} m³/year of water, serving ~{people:,} people. "
+        f"Saves {co2_saved_tons:,.1f} tons CO₂/year vs. traditional methods."
+    )
+
+    return EnvironmentalImpactResult(
+        contaminant_type=params.contaminant_type,
+        contaminant_removed_kg_day=round(removed_kg_day, 4),
+        contaminant_removed_kg_year=round(removed_kg_year, 2),
+        water_treated_liters_day=params.daily_volume_liters,
+        water_treated_liters_year=round(water_year, 0),
+        water_treated_m3_year=round(water_m3_year, 1),
+        co2_saved_kg_year=round(co2_saved_year, 2),
+        co2_saved_tons_year=round(co2_saved_tons, 2),
+        energy_kwh_day=round(energy_day, 2),
+        energy_saved_vs_baseline_kwh_year=round(energy_saved_year, 2),
+        people_served_estimate=people,
         summary=summary,
     )

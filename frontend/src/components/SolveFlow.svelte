@@ -2,6 +2,11 @@
   import { generateSolution, submitFeedback, verifySolution } from '../lib/api';
   import type { SolutionResponse, VerificationResult } from '../lib/api';
   import VerificationView from './VerificationView.svelte';
+  import { notify } from '../lib/notifications.svelte';
+  import { t, type Locale } from '../i18n';
+
+  interface Props { lang?: Locale }
+  let { lang = 'en' }: Props = $props();
 
   let problem = $state('');
   let loading = $state(false);
@@ -39,6 +44,7 @@
     try {
       await submitFeedback(solution.solution_id, 'accept');
       solution = { ...solution, status: 'accepted' };
+      notify(t(lang, 'solve.accepted'), 'success');
     } catch (e: any) {
       error = e.message;
     } finally {
@@ -72,8 +78,16 @@
     error = '';
     try {
       verification = await verifySolution(solution.solution_id);
+      notify(t(lang, 'notify.verified'), 'success');
+      // Browser notification
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('PureShift', { body: t(lang, 'notify.verified') });
+      } else if ('Notification' in window && Notification.permission !== 'denied') {
+        Notification.requestPermission();
+      }
     } catch (e: any) {
       error = `Verification failed: ${e.message}`;
+      notify(t(lang, 'notify.error'), 'error');
     } finally {
       verifying = false;
     }
@@ -82,7 +96,7 @@
   function renderMarkdown(text: string): string {
     return text
       .replace(/^### (.+)$/gm, '<h3 class="text-lg font-semibold mt-6 mb-2">$1</h3>')
-      .replace(/^## (.+)$/gm, '<h2 class="text-xl font-bold mt-8 mb-3 text-primary-dark">$2</h2>')
+      .replace(/^## (.+)$/gm, '<h2 class="text-xl font-bold mt-8 mb-3 text-primary-dark">$1</h2>')
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       .replace(/^- (.+)$/gm, '<li class="ml-4">$1</li>')
       .replace(/\n\n/g, '<br/><br/>')
@@ -93,13 +107,11 @@
 <div class="space-y-8">
   <!-- Problem input -->
   <div class="rounded-xl border border-gray-200 bg-white p-6">
-    <h2 class="text-lg font-semibold text-text">Describe a contamination problem</h2>
-    <p class="mt-1 text-sm text-text-muted">
-      Be specific: what contaminant, where, who is affected, what scale.
-    </p>
+    <h2 class="text-lg font-semibold text-text">{t(lang, 'solve.title')}</h2>
+    <p class="mt-1 text-sm text-text-muted">{t(lang, 'solve.desc')}</p>
     <textarea
       bind:value={problem}
-      placeholder="e.g., Microplastic contamination in municipal drinking water systems affecting cities with populations over 100,000..."
+      placeholder={t(lang, 'solve.placeholder')}
       class="mt-4 w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
       rows="4"
       disabled={loading}
@@ -109,14 +121,12 @@
       disabled={loading || problem.trim().length < 10}
       class="mt-4 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed"
     >
-      {loading && !solution ? 'Generating...' : 'Generate Solution'}
+      {loading && !solution ? t(lang, 'solve.generating') : t(lang, 'solve.generate')}
     </button>
   </div>
 
   {#if error}
-    <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-      {error}
-    </div>
+    <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>
   {/if}
 
   <!-- Solution display -->
@@ -126,7 +136,7 @@
         <h2 class="text-lg font-semibold text-text">
           Proposed Solution
           {#if iterationCount > 0}
-            <span class="ml-2 text-xs font-normal text-text-muted">(iteration {iterationCount + 1})</span>
+            <span class="ml-2 text-xs font-normal text-text-muted">({t(lang, 'solve.iteration')} {iterationCount + 1})</span>
           {/if}
         </h2>
         <span class="rounded-full px-3 py-1 text-xs font-medium
@@ -144,7 +154,7 @@
       {#if solution.scientific_references.length > 0}
         <details class="mt-6">
           <summary class="cursor-pointer text-sm font-medium text-primary">
-            {solution.scientific_references.length} scientific references
+            {solution.scientific_references.length} {t(lang, 'solve.references').toLowerCase()}
           </summary>
           <ul class="mt-2 space-y-2">
             {#each solution.scientific_references as ref}
@@ -162,47 +172,31 @@
       <!-- Actions -->
       {#if solution.status === 'proposed' || solution.status === 'iterating'}
         <div class="mt-6 flex flex-wrap gap-3">
-          <button
-            onclick={handleAccept}
-            disabled={loading}
-            class="rounded-lg bg-green-600 px-5 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
-          >
-            Accept Solution
+          <button onclick={handleAccept} disabled={loading}
+            class="rounded-lg bg-green-600 px-5 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50">
+            {t(lang, 'solve.accept')}
           </button>
-          <button
-            onclick={() => showFeedback = !showFeedback}
-            disabled={loading}
-            class="rounded-lg border border-red-300 px-5 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
-          >
-            Reject &amp; Iterate
+          <button onclick={() => showFeedback = !showFeedback} disabled={loading}
+            class="rounded-lg border border-red-300 px-5 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50">
+            {t(lang, 'solve.reject')}
           </button>
-          <button
-            onclick={handleVerify}
-            disabled={verifying}
-            class="rounded-lg border border-primary px-5 py-2 text-sm font-semibold text-primary hover:bg-teal-50 disabled:opacity-50"
-          >
-            {verifying ? 'Verifying...' : 'Scientific Verification'}
+          <button onclick={handleVerify} disabled={verifying}
+            class="rounded-lg border border-primary px-5 py-2 text-sm font-semibold text-primary hover:bg-teal-50 disabled:opacity-50">
+            {verifying ? t(lang, 'solve.verifying') : t(lang, 'solve.verify')}
           </button>
         </div>
 
         {#if showFeedback}
           <div class="mt-4 space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
-            <label class="block text-sm font-medium text-text" for="feedback">
-              Why are you rejecting this solution? What should change?
-            </label>
             <textarea
-              id="feedback"
               bind:value={feedbackText}
-              placeholder="e.g., Too expensive for small municipalities. Need a solution under $50K initial investment..."
+              placeholder={t(lang, 'solve.feedback.placeholder')}
               class="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
               rows="3"
             ></textarea>
-            <button
-              onclick={handleReject}
-              disabled={loading || !feedbackText.trim()}
-              class="rounded-lg bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? 'Generating new solution...' : 'Submit Feedback & Generate New'}
+            <button onclick={handleReject} disabled={loading || !feedbackText.trim()}
+              class="rounded-lg bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed">
+              {loading ? t(lang, 'solve.generating') : t(lang, 'solve.feedback.submit')}
             </button>
           </div>
         {/if}
@@ -210,21 +204,17 @@
 
       {#if solution.status === 'accepted'}
         <div class="mt-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700">
-          Solution accepted! You can still run scientific verification below.
-          <button
-            onclick={handleVerify}
-            disabled={verifying}
-            class="ml-3 rounded bg-green-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-50"
-          >
-            {verifying ? 'Verifying...' : 'Run Verification'}
+          {t(lang, 'solve.accepted')}
+          <button onclick={handleVerify} disabled={verifying}
+            class="ml-3 rounded bg-green-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-50">
+            {verifying ? t(lang, 'solve.verifying') : t(lang, 'solve.verify')}
           </button>
         </div>
       {/if}
     </div>
   {/if}
 
-  <!-- Verification results -->
   {#if verification}
-    <VerificationView data={verification} />
+    <VerificationView data={verification} {lang} />
   {/if}
 </div>

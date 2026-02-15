@@ -1,0 +1,53 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { t } from '../i18n';
+const lang = 'en';
+---
+
+<Layout title="Terms & Disclaimer - PureShift" lang={lang}>
+  <div class="prose prose-sm max-w-none">
+    <h1 class="text-2xl font-bold text-text">{t(lang, 'terms.title')}</h1>
+
+    <h2 class="mt-8 text-lg font-semibold text-text">Disclaimer</h2>
+    <p class="text-text-muted">
+      PureShift is an AI-powered research tool that generates decontamination solution proposals
+      based on scientific literature and economic modeling. All outputs are for <strong>informational
+      and educational purposes only</strong>. They do not constitute professional engineering,
+      environmental, health, or legal advice.
+    </p>
+    <p class="text-text-muted">
+      Users must independently verify all information, consult qualified professionals, and comply
+      with applicable regulations before implementing any suggested solution. The authors and
+      contributors of PureShift assume no liability for decisions made based on this tool's output.
+    </p>
+
+    <h2 class="mt-8 text-lg font-semibold text-text">Data Policy</h2>
+    <p class="text-text-muted">
+      PureShift stores solution data locally in a SQLite database on the server where it is deployed.
+      No personal data is collected or transmitted to third parties. AI-generated content is processed
+      through configured AI providers (Gemini, Claude, or Ollama) subject to their respective privacy
+      policies. Users should not submit personally identifiable information in problem descriptions.
+    </p>
+
+    <h2 class="mt-8 text-lg font-semibold text-text">License</h2>
+    <p class="text-text-muted">
+      PureShift is open-source software released under the <strong>Apache License 2.0</strong>.
+      You are free to use, modify, and distribute this software in compliance with the license terms.
+      See the <a href="https://github.com/DL-Kitchen/pureshift/blob/main/LICENSE" class="text-primary hover:underline" target="_blank" rel="noopener">LICENSE</a> file for details.
+    </p>
+
+    <h2 class="mt-8 text-lg font-semibold text-text">Scientific Accuracy</h2>
+    <p class="text-text-muted">
+      The 3-level verification system (literature review, economic analysis, experimental protocol)
+      provides a confidence score to help assess solution viability. However, AI-generated analysis
+      may contain errors, hallucinations, or outdated information. Scientific references are sourced
+      from public APIs (Semantic Scholar) and should be independently verified.
+    </p>
+
+    <h2 class="mt-8 text-lg font-semibold text-text">Contact</h2>
+    <p class="text-text-muted">
+      For questions, issues, or contributions, visit the
+      <a href="https://github.com/DL-Kitchen/pureshift" class="text-primary hover:underline" target="_blank" rel="noopener">GitHub repository</a>.
+    </p>
+  </div>
+</Layout>

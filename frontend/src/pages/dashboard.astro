@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Dashboard from '../components/Dashboard.svelte';
+import { t } from '../i18n';
+const lang = 'en';
+---
+
+<Layout title="Dashboard - PureShift" lang={lang}>
+  <h1 class="text-2xl font-bold text-text">{t(lang, 'dashboard.title')}</h1>
+  <p class="mt-2 text-text-muted">{t(lang, 'dashboard.desc')}</p>
+  <div class="mt-8">
+    <Dashboard client:load {lang} />
+  </div>
+</Layout>

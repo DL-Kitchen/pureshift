@@ -4,11 +4,14 @@ from src.science.literature import compute_literature_score
 from src.science.models import (
     CostBenefitInput,
     CostBenefitResult,
+    EnvironmentalImpactInput,
+    EnvironmentalImpactResult,
     MarketSizingInput,
     MarketSizingResult,
     TechnicalViabilityInput,
     TechnicalViabilityResult,
     compute_cost_benefit,
+    compute_environmental_impact,
     compute_market_sizing,
     compute_technical_viability,
 )
@@ -35,6 +38,9 @@ class VerificationResult(BaseModel):
     protocol_report: str | None = None
     evidence_score_ai: int | None = None  # 1-10 from AI assessment
 
+    # Supplementary: Environmental impact
+    environmental_impact: EnvironmentalImpactResult | None = None
+
     summary: str
 
 
@@ -50,6 +56,7 @@ def compute_integrated_score(
     market_params: MarketSizingInput | None = None,
     technical_params: TechnicalViabilityInput | None = None,
     protocol_report: str | None = None,
+    environmental_params: EnvironmentalImpactInput | None = None,
 ) -> VerificationResult:
     """Combine all 3 levels into a single verification result.
 
@@ -97,6 +104,11 @@ def compute_integrated_score(
             confidence_lvl = parse_confidence_level(protocol_report)
             protocol_score = {"HIGH": 85, "MEDIUM": 55, "LOW": 25}.get(confidence_lvl, 50)
 
+    # Environmental impact (supplementary, does not affect score weights)
+    env_result = None
+    if environmental_params:
+        env_result = compute_environmental_impact(environmental_params)
+
     # Integrated score
     total = (
         lit_score * WEIGHT_LITERATURE
@@ -119,6 +131,9 @@ def compute_integrated_score(
     if tech_result:
         summary_parts.append(f"Technical: {tech_result.summary}")
 
+    if env_result:
+        summary_parts.append(f"Environmental: {env_result.summary}")
+
     return VerificationResult(
         confidence_score=total,
         confidence_label=label,
@@ -129,5 +144,6 @@ def compute_integrated_score(
         technical_analysis=tech_result,
         protocol_report=protocol_report,
         evidence_score_ai=evidence_ai,
+        environmental_impact=env_result,
         summary=" | ".join(summary_parts),
     )

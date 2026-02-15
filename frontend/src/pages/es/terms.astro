@@ -1,0 +1,55 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { t } from '../../i18n';
+const lang = 'es';
+---
+
+<Layout title="Términos y Aviso Legal - PureShift" lang={lang}>
+  <div class="prose prose-sm max-w-none">
+    <h1 class="text-2xl font-bold text-text">{t(lang, 'terms.title')}</h1>
+
+    <h2 class="mt-8 text-lg font-semibold text-text">Aviso Legal</h2>
+    <p class="text-text-muted">
+      PureShift es una herramienta de investigación impulsada por IA que genera propuestas de soluciones
+      de descontaminación basadas en literatura científica y modelado económico. Todos los resultados son
+      únicamente con <strong>fines informativos y educativos</strong>. No constituyen asesoramiento
+      profesional en ingeniería, medio ambiente, salud o legal.
+    </p>
+    <p class="text-text-muted">
+      Los usuarios deben verificar independientemente toda la información, consultar profesionales
+      cualificados y cumplir con las regulaciones aplicables antes de implementar cualquier solución
+      sugerida. Los autores y contribuidores de PureShift no asumen responsabilidad por las decisiones
+      tomadas en base a los resultados de esta herramienta.
+    </p>
+
+    <h2 class="mt-8 text-lg font-semibold text-text">Política de Datos</h2>
+    <p class="text-text-muted">
+      PureShift almacena los datos de soluciones localmente en una base de datos SQLite en el servidor
+      donde se despliega. No se recopilan ni transmiten datos personales a terceros. El contenido generado
+      por IA se procesa a través de los proveedores de IA configurados (Gemini, Claude u Ollama) sujeto a
+      sus respectivas políticas de privacidad. Los usuarios no deben enviar información de identificación
+      personal en las descripciones de problemas.
+    </p>
+
+    <h2 class="mt-8 text-lg font-semibold text-text">Licencia</h2>
+    <p class="text-text-muted">
+      PureShift es software de código abierto publicado bajo la <strong>Licencia Apache 2.0</strong>.
+      Es libre de usar, modificar y distribuir este software en cumplimiento con los términos de la licencia.
+      Consulte el archivo <a href="https://github.com/DL-Kitchen/pureshift/blob/main/LICENSE" class="text-primary hover:underline" target="_blank" rel="noopener">LICENSE</a> para más detalles.
+    </p>
+
+    <h2 class="mt-8 text-lg font-semibold text-text">Precisión Científica</h2>
+    <p class="text-text-muted">
+      El sistema de verificación de 3 niveles (revisión de literatura, análisis económico, protocolo experimental)
+      proporciona una puntuación de confianza para evaluar la viabilidad de las soluciones. Sin embargo, el análisis
+      generado por IA puede contener errores, alucinaciones o información desactualizada. Las referencias
+      científicas provienen de APIs públicas (Semantic Scholar) y deben verificarse independientemente.
+    </p>
+
+    <h2 class="mt-8 text-lg font-semibold text-text">Contacto</h2>
+    <p class="text-text-muted">
+      Para preguntas, problemas o contribuciones, visite el
+      <a href="https://github.com/DL-Kitchen/pureshift" class="text-primary hover:underline" target="_blank" rel="noopener">repositorio en GitHub</a>.
+    </p>
+  </div>
+</Layout>
